@@ -1,0 +1,52 @@
+import { DataTypes, Model } from "sequelize";
+import db from "../database/connectionBasica.js";
+
+class Persona extends Model {
+  static associate(models) {}
+}
+
+Persona.init(
+  {
+    id: {
+      allowNull: false,
+      autoIncrement: true,
+      primaryKey: true,
+      type: Sequelize.INTEGER,
+    },
+    nombre: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: { msg: "El nombre es obligatorio" },
+        len: {
+          args: [2, 50],
+          msg: "El nombre debe tener entre 2 y 50 caracteres",
+        },
+      },
+    },
+    clave: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: { msg: "La clave no puede estar vacía" },
+        len: {
+          args: [4, 100],
+          msg: "La clave debe tener al menos 4 caracteres",
+        },
+      },
+    },
+    tfno: DataTypes.STRING, 
+    edad: {
+      type: DataTypes.INTEGER,
+      validate: { min: 0, max: 150 },
+    },
+  },
+  {
+    sequelize: db,
+    tableName: "personas",
+    modelName: "Persona",
+    timestamps: false,
+  },
+);
+
+export default Persona;

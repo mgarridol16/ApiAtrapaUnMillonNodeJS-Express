@@ -1,0 +1,230 @@
+{
+	"info": {
+		"_postman_id": "30d383a0-468c-4d94-82db-bd9f35f008a9",
+		"name": "NodeAPIToken",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "14427278"
+	},
+	"item": [
+		{
+			"name": "localhost:9090/api/usuarios",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-token",
+						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiIxMDFJIiwicm9sZXMiOlsicHJvZmUiLCJhbHVtbm8iXSwiaWF0IjoxNzYzNTc2ODMyLCJleHAiOjE3NjM1OTEyMzJ9.wRgGQ6O2cuQZGh_ew7pUn124NVkH9ZsNTbC6yFnGPX8",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:9090/api/usuarios",
+					"host": [
+						"localhost"
+					],
+					"port": "9090",
+					"path": [
+						"api",
+						"usuarios"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "localhost:9090/api/usuarios/id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Cache-Control",
+						"value": "no-cache",
+						"name": "cache-control",
+						"type": "text"
+					},
+					{
+						"key": "Postman-Token",
+						"value": "<calculated when request is sent>",
+						"name": "postman-token",
+						"type": "text"
+					},
+					{
+						"key": "Host",
+						"value": "<calculated when request is sent>",
+						"name": "host",
+						"type": "text"
+					},
+					{
+						"key": "User-Agent",
+						"value": "PostmanRuntime/7.39.1",
+						"name": "user-agent",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "*/*",
+						"name": "accept",
+						"type": "text"
+					},
+					{
+						"key": "Accept-Encoding",
+						"value": "gzip, deflate, br",
+						"name": "accept-encoding",
+						"type": "text"
+					},
+					{
+						"key": "Connection",
+						"value": "keep-alive",
+						"name": "connection",
+						"type": "text"
+					},
+					{
+						"key": "x-token",
+						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiIxMDFJIiwiaWF0IjoxNzM4MjYyMTcwLCJleHAiOjE3MzgyNzY1NzB9.VpoxN77hS4mhRJnZN2Hk3FV_Q0XVW2oDzmDPL0B9F1s",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:9090/api/usuarios/1A",
+					"host": [
+						"localhost"
+					],
+					"port": "9090",
+					"path": [
+						"api",
+						"usuarios",
+						"1A"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "localhost:9090/api/usuarios/id",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "x-token",
+						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiIxMDFJIiwicm9sZXMiOlsicHJvZmUiXSwiaWF0IjoxNzMzMTU3NDY0LCJleHAiOjE3MzMxNzE4NjR9.f7KoUxlCDPpt8g3cp8EDaUz4ZnEoPZw9Bx5TQifhOmU",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n        \"nombre\": \"DAW2\",\n        \"clave\": 13,\n        \"tfno\": \"661 022\"\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:9090/api/usuarios/999",
+					"host": [
+						"localhost"
+					],
+					"port": "9090",
+					"path": [
+						"api",
+						"usuarios",
+						"999"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "localhost:9090/api/usuarios/id",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "x-token",
+						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiIxMDFJIiwiaWF0IjoxNzMzMTU1OTUxLCJleHAiOjE3MzMxNzAzNTF9.xoiEIL5adkOk3YMiAe4_Z97Vr3ktXHxuuoSXcF1VE9A",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "localhost:9090/api/usuarios/101I",
+					"host": [
+						"localhost"
+					],
+					"port": "9090",
+					"path": [
+						"api",
+						"usuarios",
+						"101I"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "localhost:9090/api/auth/signup",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"dni\":\"101I\",\n    \"nombre\":\"alvaro\",\n    \"tfno\":\"555 435456456\",\n    \"clave\":1234\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:9090/api/usuarios",
+					"host": [
+						"localhost"
+					],
+					"port": "9090",
+					"path": [
+						"api",
+						"usuarios"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "localhost:9090/api/auth/login",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-token",
+						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiIxQSIsInJvbGVzIjpbInByb2ZlIiwiYWx1bW5vIl0sImlhdCI6MTc2MzU3NTU5NywiZXhwIjoxNzYzNTg5OTk3fQ.cApr7vXvDyVU97VGu3aA5YtGEK4E7EEabmsECHI_EQA",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"dni\":\"101I\",\n    \"clave\":1234\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:9090/api/auth/login",
+					"host": [
+						"localhost"
+					],
+					"port": "9090",
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
