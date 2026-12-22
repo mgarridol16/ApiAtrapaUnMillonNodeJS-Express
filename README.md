@@ -1,8 +1,12 @@
 # Rumbo al millón
 
-Concurso de preguntas y respuestas de 2.º de DAW. La API REST de Express gestiona las partidas y el cliente React permite jugar, cambiar la foto del perfil, consultar el ranking y revisar las estadísticas personales. Los administradores pueden crear preguntas.
+Juego de preguntas y respuestas con diez rondas, cuatro comodines y un premio máximo de **1.000.000 €**. El cliente web permite jugar, pedir ayuda por chat, consultar el ranking y revisar las respuestas falladas. Los administradores pueden ampliar el banco de preguntas.
 
-[Instalación](#instalación-local) · [Configuración](#configuración-de-la-api) · [Claves externas](#cómo-conseguir-las-claves) · [Demostración](#demostración-en-clase) · [API](#rutas-de-la-api) · [Despliegue](#despliegue-en-un-servidor)
+[Instalación](#instalación-local) · [Configuración](#configuración-de-la-api) · [Credenciales](#cómo-conseguir-las-claves) · [Pruebas](#pruebas-manuales) · [API REST](#rutas-de-la-api) · [Socket.IO](#chat-en-tiempo-real) · [Despliegue](#despliegue-en-un-servidor) · [Ayuda](#problemas-frecuentes)
+
+> **Primera instalación**
+>
+> Para jugar con correo y contraseña necesitas Node.js, MySQL o MariaDB y Docker Compose. Puedes configurar Google, el envío de correo y Cloudinary más adelante. Si ya tienes el proyecto instalado, ve a [volver a arrancar y apagar](#volver-a-arrancar-y-apagar).
 
 ## Cómo se juega
 
@@ -12,6 +16,17 @@ El juego consta de **diez preguntas** de dificultad creciente. Cada acierto aume
 - El **público** muestra porcentajes de voto simulados según la dificultad.
 - La **segunda oportunidad** permite reintentar una respuesta.
 - La **llamada** abre un chat privado de 30 segundos con otro jugador conectado.
+
+### Rondas y premios
+
+| Rondas | Dificultad | Premio tras cada acierto |
+|---|---|---|
+| 1 y 2 | 1 | 100 € · 200 € |
+| 3 a 5 | 2 | 500 € · 1.000 € · 2.500 € |
+| 6 a 8 | 3 | 5.000 € · 10.000 € · 50.000 € |
+| 9 y 10 | 4 | 100.000 € · 1.000.000 € |
+
+Cada jugador puede tener una partida activa. El servidor selecciona las preguntas al azar sin repetirlas dentro de la misma partida. Al recuperar una partida, el jugador vuelve a la pregunta pendiente.
 
 ## Tecnologías
 
@@ -24,7 +39,33 @@ El juego consta de **diez preguntas** de dificultad creciente. Cada acierto aume
 | Tiempo real | Socket.IO | Chat privado del comodín de llamada |
 | Frontend | React y Vite | Cliente web |
 
+### Cómo se guardan los datos
+
+El cliente React envía las jugadas a la API. El servidor valida la sesión, el rol y la propiedad de la partida antes de procesar la respuesta. MySQL conserva el progreso para poder reanudar el juego.
+
+Al terminar la partida, el servidor guarda en MongoDB un resumen con el premio, el estado, los aciertos y las preguntas falladas. El ranking suma los premios por ID de jugador y ordena el total de mayor a menor. En caso de empate, ordena por nombre y después por ID. Las estadísticas personales y los premios acumulados se consultan directamente en MongoDB.
+
+### Estructura del repositorio
+
+| Carpeta | Contenido |
+|---|---|
+| [app](app/) | Arranque de Express, conexiones y Socket.IO |
+| [routes](routes/) y [middlewares](middlewares/) | Rutas, validaciones, autenticación y permisos |
+| [controllers](controllers/) | Gestión de las peticiones HTTP y los eventos del chat |
+| [services](services/) | Reglas de juego, comodines, llamadas y ranking |
+| [database](database/) y [models](models/) | Consultas SQL, conexiones y modelos de datos |
+| [migrations](migrations/), [seeders](seeders/) y [factories](factories/) | Esquema SQL y carga inicial de datos |
+| [helpers](helpers/) | Firma de tokens, contraseñas, Google y correo |
+| [cliente/src](cliente/src/) | Pantallas, componentes y comunicación con la API |
+
 ## Instalación local
+
+Clona el repositorio desde **Code → HTTPS** o descarga y descomprime el ZIP de GitHub. Si usas Git, ejecuta estos comandos.
+
+```bash
+git clone https://github.com/mgarridol16/ApiAtrapaUnMillonNodeJS-Express.git apiAtrapaMillon
+cd apiAtrapaMillon
+```
 
 ### 1. Preparar el equipo
 
@@ -83,19 +124,7 @@ if not exist .env copy .env.example .env
 if not exist cliente\.env copy cliente\.env.example cliente\.env
 ```
 
-#### macOS con Terminal
-
-```bash
-cd "$HOME/Proyectos/apiAtrapaMillon"
-npm i
-cd cliente
-npm i
-cd ..
-cp -n .env.example .env
-cp -n cliente/.env.example cliente/.env
-```
-
-#### Linux con Terminal
+#### macOS y Linux con Terminal
 
 ```bash
 cd "$HOME/Proyectos/apiAtrapaMillon"
@@ -146,9 +175,9 @@ npm start
 
 La instalación parte de una base vacía. Las cinco migraciones crean las tablas `roles`, `preguntas`, `usuarios`, `partidas` y `partida_preguntas`. Las columnas de la foto y los comodines se incluyen desde el principio. Umzug solo ejecuta los archivos pendientes.
 
-Mantén MongoDB activo al terminar las partidas para que se guarden los resultados.
+En la terminal de la API comprueba que aparecen `Conectado a MongoDB`, `Conectado a Redis` y `Servidor escuchando en el puerto 9090`. Mantén MongoDB activo al terminar las partidas para que se guarden los resultados.
 
-En una instalación nueva, `npm run seed` crea los roles, diez jugadores de ejemplo, las preguntas y un administrador. Para jugar, crea tu propia cuenta desde el cliente.
+En una instalación nueva, `npm run seed` crea dos roles, diez jugadores de ejemplo, 255 preguntas y un administrador. Para jugar, crea tu propia cuenta desde el cliente.
 
 ### 5. Abrir el juego
 
@@ -171,11 +200,28 @@ Para parar el cliente y la API pulsa `Ctrl+C` en cada terminal. Ejecuta `docker 
 
 Edita el archivo `.env` de la raíz que has creado a partir de [la plantilla del servidor](.env.example). Reinicia Node al cambiarla. Guarda las claves privadas fuera de Git y del cliente.
 
+### Configuración mínima para desarrollo
+
+Edita estas líneas en la plantilla copiada y conserva el resto de las variables. Sustituye los valores entre signos `< >` por los tuyos. Si tu usuario local de MySQL tiene la contraseña vacía, deja `DB_PASSWORD=`.
+
+```dotenv
+NODE_ENV=development
+DB_HOST=localhost
+DB_PORT=3306
+DB_DEV=AtrapaMillon_dev
+DB_USER=<usuario de MySQL>
+DB_PASSWORD=<contraseña de MySQL>
+SECRETORPRIVATEKEY=<clave generada con Node.js>
+ADMIN_PASSWORD=<contraseña del administrador>
+```
+
 ### Base de datos
 
 - En `DB_USER` y `DB_PASSWORD` escribe el usuario y la contraseña de MySQL con permisos sobre la base del proyecto.
 - Usa `DB_HOST=localhost`, `DB_URL=localhost` y `DB_PORT=3306` si MySQL está en tu equipo con el puerto habitual. Conserva los valores de `DB_DIALECT` y `DB_MAXCONNECTIONS` de la plantilla.
 - `DB_DEV`, `DB_TEST` y `DB_PROD` son nombres de bases de datos. Con `NODE_ENV=development` se usa `DB_DEV=AtrapaMillon_dev`. Para pruebas usa `test` y para producción `production`. Crea la base del entorno elegido antes de migrar.
+
+Si usas el entorno de pruebas, asigna también una base distinta en `MONGO_URI`. Cambiar `NODE_ENV` selecciona la base SQL y la clave del ranking en Redis, pero MongoDB siempre usa la dirección indicada en `MONGO_URI`.
 
 ### Seguridad
 
@@ -226,7 +272,9 @@ Crea una cuenta en [Cloudinary](https://cloudinary.com/) y abre **Settings → A
 | API key | `CLOUDINARY_API_KEY` |
 | API secret | `CLOUDINARY_API_SECRET` |
 
-## Demostración en clase
+## Pruebas manuales
+
+Usa dos cuentas de jugador y la cuenta de administrador. Abre una ventana privada para que cada jugador tenga su propia sesión.
 
 1. **Administrador.** Entra con la cuenta del administrador. Crea una pregunta con enunciado, categoría, dificultad del 1 al 4 y cuatro opciones distintas. Marca la respuesta correcta y guarda la pregunta.
 2. **Jugador.** Cierra sesión, crea una cuenta de jugador y pulsa **Comenzar partida**. Anota el número de partida que aparece junto a la ronda. Puedes recuperarla desde el inicio con ese ID.
@@ -234,6 +282,23 @@ Crea una cuenta en [Cloudinary](https://cloudinary.com/) y abre **Settings → A
 4. **Llamada.** En otra ventana privada inicia sesión con un segundo jugador. Cuando ambos estén en línea, elige al segundo jugador desde el comodín de llamada. Envía un mensaje desde cada ventana y comprueba que el chat se cierra a los 30 segundos. La conversación queda en MongoDB.
 5. **Resultados.** Acierta una pregunta, comprueba el premio y retírate. Abre **Resultados** para ver el ranking, los premios acumulados y tus estadísticas. Para probar las preguntas falladas, juega otra partida y falla sin segunda oportunidad.
 6. **Foto de perfil.** Pulsa la cámara sobre la inicial o la foto. Elige un JPG, PNG o GIF. Cierra sesión y vuelve a entrar para comprobar que la foto se conserva.
+
+### Verificar la instalación y la caché
+
+En una base recién inicializada, antes de registrar usuarios o añadir preguntas, ejecuta estas consultas en MySQL. Deben devolver 11 usuarios y 255 preguntas.
+
+```sql
+SELECT COUNT(*) AS usuarios FROM usuarios;
+SELECT COUNT(*) AS preguntas FROM preguntas;
+```
+
+Para comprobar la caché, abre el ranking y ejecuta este comando desde la raíz del proyecto durante el minuto siguiente.
+
+```bash
+docker compose exec redis redis-cli TTL ranking:development
+```
+
+Un valor entre 0 y 60 indica cuántos segundos quedan. El valor `-2` indica que la clave ya no existe. Al cerrar una partida se elimina la copia anterior y la siguiente consulta vuelve a crearla. Si cambiaste `NODE_ENV`, sustituye `development` por el entorno elegido.
 
 ## Rutas de la API
 
@@ -268,10 +333,80 @@ Todas las rutas de esta tabla empiezan por `/api/usuarios/user`. **Para comenzar
 
 Los valores de `tipo` son `50_50`, `PUBLICO`, `SEGUNDA_OPORTUNIDAD` y `LLAMADA`. Para la llamada, los dos jugadores deben estar conectados a Socket.IO.
 
+### Ejemplo de una partida por HTTP
+
+Los siguientes ejemplos usan el formato de peticiones HTTP. Sustituye los identificadores, las credenciales y el token por los de tu sesión.
+
+**1. Iniciar sesión** con una cuenta de jugador registrada.
+
+```http
+POST /api/auth/login HTTP/1.1
+Host: localhost:9090
+Content-Type: application/json
+
+{
+  "mail": "jugador@example.com",
+  "clave": "<contraseña del jugador>"
+}
+```
+
+**2. Comenzar la partida** con el valor de `usuario.id` del paso anterior. En este ejemplo el jugador tiene el ID `12`. Copia el campo `token` directamente en la cabecera `x-token`, sin el prefijo `Bearer`.
+
+```http
+GET /api/usuarios/user/comenzarPartida/12 HTTP/1.1
+Host: localhost:9090
+x-token: <token>
+```
+
+**3. Responder** con el texto exacto de una de las opciones de `preguntaActual.posibles_respuestas`. En este ejemplo la API ha devuelto `partidaId` igual a `42` y `preguntaActual.id` igual a `7`.
+
+```http
+POST /api/usuarios/user/enviarRespuesta/42 HTTP/1.1
+Host: localhost:9090
+Content-Type: application/json
+x-token: <token>
+
+{
+  "preguntaId": 7,
+  "respuesta": "<texto de la opción elegida>"
+}
+```
+
+Si recibes `segundaOportunidadActivada: true`, vuelve a responder la misma pregunta. Si la partida sigue activa tras acertar, solicita `GET /api/usuarios/user/obtenerPreguntaAleatoria/42`. Para retirarte usa `PUT /api/usuarios/user/finalizarPartida/42` con el mismo token.
+
+### Crear una pregunta como administrador
+
+Envía este cuerpo JSON a `POST /api/usuarios/admin/crearPregunta` con el token del administrador. La respuesta correcta debe coincidir con una de las cuatro opciones.
+
+```json
+{
+  "enunciado": "¿Qué protocolo se utiliza para enviar correo electrónico?",
+  "categoria": "Redes",
+  "dificultad": 2,
+  "posiblesRespuestas": ["SMTP", "FTP", "SSH", "DNS"],
+  "respuestaCorrecta": "SMTP"
+}
+```
+
+## Chat en tiempo real
+
+El cliente se conecta a `VITE_SOCKET` mediante Socket.IO y envía el JWT en `auth.token`. El servidor acepta a jugadores autenticados. Para iniciar la llamada, el cliente solicita el comodín por HTTP con `{"tipo":"LLAMADA","destinatarioId":15}`, sustituyendo `15` por el ID de otro jugador conectado.
+
+| Evento | Dirección | Contenido |
+|---|---|---|
+| `solicitar-clientes` | Cliente → servidor | Devuelve los ID de los demás jugadores conectados |
+| `llamada` | Servidor → participantes | Identifica la partida, los participantes y la hora de cierre |
+| `mensaje-privado` | Cliente → servidor | Recibe `partidaId` y `texto` de hasta 500 caracteres |
+| `recibir-mensaje` | Servidor → participantes | Entrega el mensaje guardado con su autor y fecha |
+| `finLlamada` | Servidor → participantes | Cierra el chat al agotarse el tiempo o terminar la partida |
+
 ## Problemas frecuentes
 
 | Síntoma | Qué revisar |
 |---|---|
+| Vite abre otro puerto | Usa la URL que muestra la terminal y actualiza el origen autorizado en Google. |
+| La API devuelve 401 | Vuelve a iniciar sesión y comprueba la cabecera `x-token`. |
+| La API devuelve 403 | Comprueba el rol de la cuenta. El administrador gestiona preguntas y el jugador participa en las partidas. |
 | MySQL rechaza la conexión | Comprueba que está activo, que existe la base elegida y que el usuario tiene permisos. |
 | La API devuelve 404 en `/` | Abre el cliente en el puerto 5173. La raíz de la API no sirve la página del juego. |
 | Ya hay una partida activa | Recupera la partida por ID y termínala antes de iniciar otra. |
@@ -284,7 +419,18 @@ Los valores de `tipo` son `50_50`, `PUBLICO`, `SEGUNDA_OPORTUNIDAD` y `LLAMADA`.
 
 El [archivo de Docker Compose](docker-compose.yml) levanta MongoDB y Redis en el equipo local. La API, el cliente y MySQL se despliegan por separado. Para la llamada, mantén una sola instancia de la API porque las llamadas activas se gestionan en memoria.
 
+> **Antes de publicar**
+>
+> Sube al repositorio las dos plantillas `.env.example` y conserva los archivos `.env` fuera de Git. Las variables del cliente quedan visibles en el navegador. Configura los secretos únicamente en el servidor.
+
 1. Configura las variables del servidor con `NODE_ENV=production`, una base `DB_PROD` propia y las direcciones accesibles de MySQL, MongoDB y Redis. Usa credenciales y bases independientes de desarrollo.
-2. Ejecuta `npm i` y después `npm run migrate`. Si el alojamiento omite las dependencias de desarrollo, usa `npm i --include=dev` para instalar también Umzug antes de migrar. En una base nueva carga los roles con `npm run seed -- --name 01-roles-seeder.js`, las preguntas con `npm run seed -- --name 03-preguntas-seeder.js` y el administrador con `npm run seed -- --name 04-admin-seeder.js`. Así evitas publicar jugadores de prueba con contraseña compartida.
+2. Ejecuta `npm i` y después `npm run migrate`. Si el alojamiento omite las dependencias de desarrollo, usa `npm i --include=dev` para instalar también Umzug antes de migrar. En una base nueva ejecuta estos tres comandos para cargar los roles, las preguntas y el administrador sin crear jugadores de prueba.
+
+   ```bash
+   npm run seed -- --name 01-roles-seeder.js
+   npm run seed -- --name 03-preguntas-seeder.js
+   npm run seed -- --name 04-admin-seeder.js
+   ```
+
 3. Ejecuta `npm start` en el alojamiento Node. Configura HTTPS y permite las conexiones WebSocket en `/socket.io/` si usas un proxy.
 4. Ajusta `VITE_API` y `VITE_SOCKET` a las URLs públicas HTTPS antes de compilar. Añade el origen público del cliente a Google. Desde la raíz, ejecuta `cd cliente`, `npm i` y `npm run build` en ese orden. Publica el contenido de `cliente/dist` en el alojamiento web.
