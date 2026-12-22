@@ -2,21 +2,36 @@
   "name": "apiatrapamillon",
   "version": "1.0.0",
   "type": "module",
-  "main": "app.js",
+  "main": "app/app.js",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
+    "start": "node app/app.js",
+    "dev": "nodemon app/app.js",
+    "migrate": "node database/migrate.js up",
+    "seed": "node database/seed.js up"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
-    "sequelize-cli": "^6.6.5"
+    "sequelize-cli": "^6.6.5",
+    "socket.io-client": "^4.8.4",
+    "umzug": "^3.8.3"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@redis/client": "^6.4.0",
     "chalk": "^6.0.1",
+    "cloudinary": "^2.12.0",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-fileupload": "^1.6.0",
+    "express-validator": "^7.3.2",
+    "google-auth-library": "^11.4.1",
+    "jsonwebtoken": "^9.0.3",
     "kleur": "^4.1.5",
-    "mysql2": "^3.26.1",
-    "sequelize": "^6.37.8"
+    "mongoose": "^9.13.6",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^10.6.10",
+    "sequelize": "^6.37.8",
+    "socket.io": "^4.8.4"
   }
 }

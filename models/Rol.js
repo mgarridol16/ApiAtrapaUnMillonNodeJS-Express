@@ -1,38 +1,16 @@
 import { DataTypes, Model } from "sequelize";
-import db from "../database/connectionBasica.js";
+import db from "../database/connection.js";
 
-class Rol extends Model {
-  static associate(models) {}
-}
+class Rol extends Model {}
 
-Rol.init(
-  {
-    id: {
-      allowNull: false,
-      autoIncrement: true,
-      primaryKey: true,
-      type: DataTypes.INTEGER,
-    },
-    descripcion: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      validate: {
-        isIn: {
-          args: [["Admin", "User"]],
-          msg: "El rol de usuario debe ser 'admin' o 'user'",
-        },
-        notEmpty: {
-          msg: "El rol es obligatorio",
-        },
-      },
-    },
-  },
-  {
-    sequelize: db,
-    tableName: "roles",
-    modelName: "Rol",
-    timestamps: false,
-  },
-);
+Rol.init({
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  nombre: {
+    type: DataTypes.STRING(30),
+    allowNull: false,
+    unique: true,
+    validate: { notEmpty: true, len: [2, 30] }
+  }
+}, { sequelize: db, tableName: "roles", modelName: "Rol", timestamps: false });
 
 export default Rol;
